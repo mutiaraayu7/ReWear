@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Pengguna;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Tests\TestCase;
 
 class LoginTest extends TestCase
@@ -40,6 +41,28 @@ class LoginTest extends TestCase
 
         $response->assertRedirect(route('login'));
         $response->assertSessionHasErrors('login');
+        $this->assertGuest();
+    }
+
+    public function test_deactivated_user_is_logged_out_from_an_existing_session(): void
+    {
+        $pengguna = Pengguna::factory()->create([
+            'email' => 'pengguna@rewear.local',
+            'password' => 'password',
+        ]);
+
+        $this->post(route('login.store'), [
+            'email' => 'pengguna@rewear.local',
+            'password' => 'password',
+        ])->assertRedirect(route('dashboard'));
+
+        $pengguna->update(['status' => 'Nonaktif']);
+        Auth::forgetGuards();
+
+        $this->get(route('dashboard'))
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors('login');
+
         $this->assertGuest();
     }
 

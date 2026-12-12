@@ -108,13 +108,14 @@
         <div class="table-wrap">
             <table>
                 <thead>
-                    <tr><th>PENGGUNA</th><th>EMAIL</th><th>TANGGAL BERGABUNG</th><th>STATUS</th><th>AKSI</th></tr>
+                    <tr><th>PENGGUNA</th><th>EMAIL</th><th>PERAN</th><th>STATUS</th><th>AKSI</th></tr>
                 </thead>
                 <tbody id="userList">
                     @forelse ($pengguna as $akun)
                         <tr>
                             <td><div class="user"><div class="avatar"><i class="fa-solid fa-user"></i></div><strong>{{ $akun->nama }}</strong></div></td>
-                            <td>{{ $akun->email }}</td><td>-</td>
+                            <td>{{ $akun->email }}</td>
+                            <td>{{ $akun->isAdmin() ? 'Admin' : 'Pengguna' }}</td>
                             <td><span class="pill {{ $akun->status === 'Aktif' ? 'active-status' : 'inactive-status' }}">{{ $akun->status }}</span></td>
                             <td>
                                 @unless($akun->isAdmin())
@@ -137,19 +138,9 @@
                 </tbody>
             </table>
         </div>
-        <div class="empty" id="empty" style="display:none">Pengguna tidak ditemukan.</div>
+        <div style="margin-top:18px">{{ $pengguna->links() }}</div>
     </section>
 </main>
-
-<div class="modal" id="detailModal">
-    <div class="modal-box">
-        <div class="modal-head"><h3>Detail Pengguna</h3><button class="close" onclick="closeDetail()">&times;</button></div>
-        <div class="detail-row"><span>Nama</span><strong id="detailName"></strong></div>
-        <div class="detail-row"><span>Email</span><strong id="detailEmail"></strong></div>
-        <div class="detail-row"><span>Bergabung</span><strong id="detailDate"></strong></div>
-        <div class="detail-row"><span>Status Akun</span><strong id="detailStatus"></strong></div>
-    </div>
-</div>
 
 </body>
 </html>

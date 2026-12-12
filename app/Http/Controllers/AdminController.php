@@ -7,6 +7,7 @@ use App\Models\Barang;
 use App\Models\Donasi;
 use App\Models\Kategori;
 use App\Models\Pengaduan;
+use App\Models\PengajuanTukarTambah;
 use App\Models\Pengguna;
 use App\Models\Pengiriman;
 use App\Models\Transaksi;
@@ -52,7 +53,8 @@ class AdminController extends Controller
                 fn ($query) => $query->where('status', $request->string('status')->toString())
             )
             ->orderByDesc('id_pengguna')
-            ->get();
+            ->paginate(20)
+            ->withQueryString();
 
         return view('admin.pengguna', [
             'pengguna' => $pengguna,
@@ -81,7 +83,8 @@ class AdminController extends Controller
             ->when($request->string('q')->toString(), fn ($query, $q) => $query->where('nama_barang', 'like', '%'.$q.'%'))
             ->when($request->string('kategori')->toString(), fn ($query, $kategori) => $query->whereHas('kategori', fn ($category) => $category->where('nama_kategori', $kategori)))
             ->orderByDesc('id_barang')
-            ->get();
+            ->paginate(20)
+            ->withQueryString();
 
         return view('admin.barang', [
             'barang' => $barang,
@@ -125,13 +128,15 @@ class AdminController extends Controller
                 fn ($query) => $query->where('status_transaksi', $request->string('status')->toString())
             )
             ->orderByDesc('id_transaksi')
-            ->get();
+            ->paginate(20)
+            ->withQueryString();
 
         return view('admin.transaksi', [
             'transaksi' => $transaksi,
             'totalTransaksi' => Transaksi::query()->count(),
             'transaksiDiproses' => Transaksi::query()->where('status_transaksi', 'Diproses')->count(),
             'transaksiSelesai' => Transaksi::query()->where('status_transaksi', 'Selesai')->count(),
+            'totalPengajuan' => PengajuanTukarTambah::query()->count(),
         ]);
     }
 

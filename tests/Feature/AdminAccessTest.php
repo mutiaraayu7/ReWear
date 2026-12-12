@@ -59,6 +59,126 @@ class AdminAccessTest extends TestCase
         }
     }
 
+    public function test_admin_transaction_summary_counts_requests_separately_and_omits_the_broken_modal(): void
+    {
+        $admin = Pengguna::factory()->create(['role' => 'admin']);
+        $pengaju = Pengguna::factory()->create();
+        $pemilik = Pengguna::factory()->create();
+        $kategori = Kategori::factory()->create();
+        $barangDitawarkan = Barang::factory()->create([
+            'id_pengguna' => $pengaju->id_pengguna,
+            'id_kategori' => $kategori->id_kategori,
+        ]);
+        $barangDiminta = Barang::factory()->create([
+            'id_pengguna' => $pemilik->id_pengguna,
+            'id_kategori' => $kategori->id_kategori,
+        ]);
+        $pengajuanPertama = PengajuanTukarTambah::create([
+            'id_pengguna' => $pengaju->id_pengguna,
+            'id_barang_ditawarkan' => $barangDitawarkan->id_barang,
+            'id_barang_diminta' => $barangDiminta->id_barang,
+        ]);
+        PengajuanTukarTambah::create([
+            'id_pengguna' => $pengaju->id_pengguna,
+            'id_barang_ditawarkan' => $barangDitawarkan->id_barang,
+            'id_barang_diminta' => $barangDiminta->id_barang,
+        ]);
+        Transaksi::create([
+            'id_pengajuan' => $pengajuanPertama->id_pengajuan,
+            'alamat_pengiriman' => 'Jl. Test',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.transaksi'))
+            ->assertOk()
+            ->assertViewHas('totalPengajuan', 2)
+            ->assertViewHas('totalTransaksi', 1)
+            ->assertDontSee('statusModal')
+            ->assertDontSee('saveStatus()');
+    }
+
+    public function test_admin_barang_list_paginates_and_only_links_available_item_details(): void
+    {
+        $admin = Pengguna::factory()->create(['role' => 'admin']);
+        $pemilik = Pengguna::factory()->create();
+        $kategori = Kategori::factory()->create();
+        Barang::factory()->count(19)->create([
+            'id_pengguna' => $pemilik->id_pengguna,
+            'id_kategori' => $kategori->id_kategori,
+        ]);
+        $barangDitukar = Barang::factory()->create([
+            'id_pengguna' => $pemilik->id_pengguna,
+            'id_kategori' => $kategori->id_kategori,
+            'status_barang' => 'Ditukar',
+        ]);
+        $barangTersedia = Barang::factory()->create([
+            'id_pengguna' => $pemilik->id_pengguna,
+            'id_kategori' => $kategori->id_kategori,
+            'status_barang' => 'Tersedia',
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.barang'));
+        $barang = $response->viewData('barang');
+
+        $response->assertOk()
+            ->assertSee('href="'.route('barang.show', $barangTersedia).'"', false)
+            ->assertDontSee('href="'.route('barang.show', $barangDitukar).'"', false);
+        $this->assertSame(20, $barang->count());
+        $this->assertSame(21, $barang->total());
+    }
+
+    public function test_admin_user_list_paginates_and_displays_the_account_role(): void
+    {
+        $admin = Pengguna::factory()->create(['role' => 'admin']);
+        Pengguna::factory()->count(21)->create();
+
+        $response = $this->actingAs($admin)->get(route('admin.pengguna'));
+        $pengguna = $response->viewData('pengguna');
+
+        $response->assertOk()
+            ->assertSee('PERAN')
+            ->assertSee('Pengguna')
+            ->assertDontSee('TANGGAL BERGABUNG');
+        $this->assertSame(20, $pengguna->count());
+        $this->assertSame(22, $pengguna->total());
+    }
+
+    public function test_admin_transaction_list_is_paginated(): void
+    {
+        $admin = Pengguna::factory()->create(['role' => 'admin']);
+        $pengaju = Pengguna::factory()->create();
+        $pemilik = Pengguna::factory()->create();
+        $kategori = Kategori::factory()->create();
+        $barangDitawarkan = Barang::factory()->create([
+            'id_pengguna' => $pengaju->id_pengguna,
+            'id_kategori' => $kategori->id_kategori,
+        ]);
+        $barangDiminta = Barang::factory()->create([
+            'id_pengguna' => $pemilik->id_pengguna,
+            'id_kategori' => $kategori->id_kategori,
+        ]);
+
+        for ($index = 0; $index < 21; $index++) {
+            $pengajuan = PengajuanTukarTambah::create([
+                'id_pengguna' => $pengaju->id_pengguna,
+                'id_barang_ditawarkan' => $barangDitawarkan->id_barang,
+                'id_barang_diminta' => $barangDiminta->id_barang,
+            ]);
+
+            Transaksi::create([
+                'id_pengajuan' => $pengajuan->id_pengajuan,
+                'alamat_pengiriman' => 'Jl. Test',
+            ]);
+        }
+
+        $response = $this->actingAs($admin)->get(route('admin.transaksi'));
+        $transaksi = $response->viewData('transaksi');
+
+        $response->assertOk();
+        $this->assertSame(20, $transaksi->count());
+        $this->assertSame(21, $transaksi->total());
+    }
+
     public function test_completing_transaction_verifies_donation_and_archives_both_items(): void
     {
         $admin = Pengguna::factory()->create(['role' => 'admin']);

@@ -110,7 +110,9 @@
                             <td><span class="pill">{{ $item->status_barang }}</span></td>
                             <td>
                                 <div class="actions">
-                                    <a href="{{ route('barang.show', $item) }}" title="Lihat"><i class="fa-solid fa-eye"></i></a>
+                                    @if ($item->status_barang === 'Tersedia')
+                                        <a href="{{ route('barang.show', $item) }}" title="Lihat"><i class="fa-solid fa-eye"></i></a>
+                                    @endif
                                     @if($item->status_barang === 'Tersedia')
                                         <form method="POST" action="{{ route('admin.barang.destroy', $item) }}" onsubmit="return confirm('Apakah kamu yakin ingin menghapus barang ini?')">
                                             @csrf
@@ -127,7 +129,7 @@
                 </tbody>
             </table>
         </div>
-        <div id="empty" class="empty" style="display:none">Barang tidak ditemukan.</div>
+        <div style="margin-top:18px">{{ $barang->links() }}</div>
     </section>
 </main>
 

@@ -49,16 +49,6 @@
         .rejected{background:#fff0f3;color:#cf4162}
         .action{border:0;background:#eaf7fc;color:#028EC5;padding:8px 10px;border-radius:7px;cursor:pointer;font:inherit;font-size:11px;font-weight:700}
         .empty{text-align:center;padding:30px;color:#98a3ad;font-size:13px}
-        .modal{display:none;position:fixed;inset:0;background:#18263580;z-index:20;align-items:center;justify-content:center;padding:15px}
-        .modal.show{display:flex}
-        .modal-box{background:white;width:100%;max-width:420px;padding:24px;border-radius:15px}
-        .modal-head{display:flex;justify-content:space-between;margin-bottom:20px}
-        .modal-head h3{font-size:17px}
-        .close{border:0;background:none;font-size:20px;cursor:pointer;color:#8995a2}
-        .field{margin-bottom:15px}
-        .field label{display:block;font-size:12px;font-weight:700;margin-bottom:8px}
-        .field select{width:100%}
-        .save{width:100%;padding:12px;border:0;border-radius:8px;background:#028EC5;color:white;font-weight:700;cursor:pointer}
         @media(max-width:1000px){.summary{grid-template-columns:repeat(2,1fr)}}
         @media(max-width:750px){.sidebar{width:65px;padding:22px 8px}.logo{font-size:0;padding:0 8px}.logo:before{content:'R';font-size:24px}.label{font-size:0}.nav a{justify-content:center;padding:13px 5px;font-size:0}.nav a i{font-size:17px}.bottom a{font-size:0;text-align:center}main{margin-left:65px;padding:22px 13px}.top h1{font-size:20px}.admin{font-size:0}.admin i{font-size:16px}.summary{gap:10px}.summary-card{padding:14px}.summary-card h2{font-size:20px}.panel{padding:15px}}
     </style>
@@ -89,7 +79,7 @@
         <div class="summary-card"><p>Total Transaksi</p><h2>{{ $totalTransaksi }}</h2></div>
         <div class="summary-card"><p>Sedang Diproses</p><h2>{{ $transaksiDiproses }}</h2></div>
         <div class="summary-card"><p>Selesai</p><h2>{{ $transaksiSelesai }}</h2></div>
-        <div class="summary-card"><p>Permintaan Tukar Tambah</p><h2>{{ $totalTransaksi }}</h2></div>
+        <div class="summary-card"><p>Permintaan Tukar Tambah</p><h2>{{ $totalPengajuan }}</h2></div>
     </section>
 
     <section class="panel">
@@ -149,30 +139,9 @@
                 </tbody>
             </table>
         </div>
-        <div class="empty" id="empty" style="display:none">Transaksi tidak ditemukan.</div>
+        <div style="margin-top:18px">{{ $transaksi->links() }}</div>
     </section>
 </main>
-
-<div class="modal" id="statusModal">
-    <div class="modal-box">
-        <div class="modal-head"><h3>Ubah Status Transaksi</h3><button class="close" onclick="closeModal()">&times;</button></div>
-        <div class="field">
-            <label>ID Transaksi</label>
-            <input id="transactionId" readonly style="width:100%">
-        </div>
-        <div class="field">
-            <label>Status Baru</label>
-            <select id="newStatus">
-                <option>Menunggu Persetujuan</option>
-                <option>Disetujui</option>
-                <option>Diproses</option>
-                <option>Selesai</option>
-                <option>Ditolak</option>
-            </select>
-        </div>
-        <button class="save" onclick="saveStatus()">Simpan Perubahan</button>
-    </div>
-</div>
 
 </body>
 </html>
